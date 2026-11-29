@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Episodes from '../app/components/Episodes';
 import LeftColumn from '../app/components/LCARS/leftColumn';
@@ -231,5 +237,46 @@ describe('<Episodes />', () => {
       expect(screen.getByText('RED ALERT')).toBeInTheDocument()
     );
     expect(screen.getByText('ERROR DETECTED')).toBeInTheDocument();
+  });
+
+  it('keeps the loaded episode list when a refetch fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => MOCK_EPISODES,
+      } as Response)
+      .mockRejectedValueOnce(new Error('Network Error'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/seasons/4']}>
+          <Routes>
+            <Route path="/seasons/:seasonId" element={<Episodes />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('Family')).toBeInTheDocument());
+
+    // Query updates are delivered on a timeout. Flush that before asserting.
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: ['episodes'] });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(queryClient.getQueryState(['episodes'])?.status).toBe('error');
+    expect(screen.getByText('Season 4')).toBeInTheDocument();
+    expect(screen.getByText('Family')).toBeInTheDocument();
+    expect(
+      screen.getByText('The Best of Both Worlds, Part II')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('RED ALERT')).not.toBeInTheDocument();
   });
 });
