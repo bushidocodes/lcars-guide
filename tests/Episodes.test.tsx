@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Episodes from '../app/components/Episodes';
+import LeftColumn from '../app/components/LCARS/leftColumn';
 
 const MOCK_EPISODES = [
   {
@@ -63,6 +64,29 @@ function renderEpisodes(seasonId = '4') {
   );
 }
 
+function renderEpisodesWithSeasonNav(seasonId = '4') {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[`/seasons/${seasonId}`]}>
+        <Routes>
+          <Route
+            path="/seasons/:seasonId"
+            element={
+              <>
+                <LeftColumn />
+                <Episodes />
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal(
     'fetch',
@@ -109,6 +133,28 @@ describe('<Episodes />', () => {
     expect(
       screen.queryByText('The Best of Both Worlds, Part II')
     ).not.toBeInTheDocument();
+  });
+
+  it('clears the title filter when the season changes', async () => {
+    renderEpisodesWithSeasonNav('4');
+    await waitFor(() => expect(screen.getByText('Family')).toBeInTheDocument());
+
+    const filter = screen.getByRole('textbox', { name: 'Filter by title' });
+    fireEvent.change(filter, { target: { value: 'family' } });
+    expect(screen.getByText('Family')).toBeInTheDocument();
+    expect(screen.queryByText('Brothers')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /^V$/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText('Redemption II')).toBeInTheDocument()
+    );
+    expect(screen.getByText('Season 5')).toBeInTheDocument();
+    expect(screen.queryByText('NO MATCHING EPISODES')).not.toBeInTheDocument();
+    expect(screen.queryByText('Family')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Filter by title' })
+    ).toHaveValue('');
   });
 
   it('clears filter to show all season episodes again', async () => {

@@ -172,7 +172,7 @@ function Episodes() {
           ACCESSING RECORDS...
         </p>
       ) : (
-        <EpisodeTable episodes={episodes} />
+        <EpisodeTable key={seasonId} episodes={episodes} />
       )}
     </div>
   );
