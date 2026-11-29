@@ -1,4 +1,4 @@
-﻿export default () => (
+const BottomRow = () => (
   <div className="lcars-row spaced">
     <div
       className="lcars-column u-1-8 lcars-elbow left top lcars-tan-bg"
@@ -10,3 +10,5 @@
     />
   </div>
 );
+
+export default BottomRow;
