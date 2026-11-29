@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "type": "module",
   "description": "LCARS Guide is the ultimate platform for fans of Star Trek TNG.",
-  "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -22,7 +21,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/bushidocodes/lcars-guide/issues"
   },
@@ -46,5 +45,8 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5"
   },
-  "packageManager": "pnpm@11.5.0"
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
 }

@@ -6,15 +6,15 @@ A Star Trek TNG episode browser with a Star Trek LCARS-styled UI. Episode data i
 
 ## Development
 
-Requires [Node.js](https://nodejs.org/) 20 or later.
+Requires [pnpm](https://pnpm.io/) 11.5.0 and [Node.js](https://nodejs.org/) `^22.22.2 || ^24.15.0 || >=26.0.0`. `.npmrc` sets `engine-strict=true`, so `pnpm install` rejects any other Node version. npm skips the pnpm overrides and the `@swc/core` build-script allowlist.
 
 ```bash
 git clone https://github.com/bushidocodes/lcars-guide.git
 cd lcars-guide
-npm install
-npm run dev       # dev server with HMR at http://localhost:5173
-npm run test      # run Vitest test suite
-npm run build     # production build into dist/
+pnpm install
+pnpm run dev       # dev server with HMR at http://localhost:5173
+pnpm run test      # run Vitest test suite
+pnpm run build     # production build into dist/
 ```
 
 ## Stack
