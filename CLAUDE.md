@@ -8,18 +8,20 @@ LCARS Guide is a Star Trek TNG episode browser with a Star Trek LCARS-styled UI.
 
 ## Commands
 
+Node.js must satisfy `engines.node` (`^22.22.2 || ^24.15.0 || >=26.0.0`). `.npmrc` sets `engine-strict=true`. Install and run scripts with pnpm; npm skips the lockfile overrides and the `@swc/core` build allowlist.
+
 ```bash
-npm install         # install dependencies
-npm run dev         # Vite dev server with HMR at http://localhost:5173
-npm run build       # production build into dist/
-npm run preview     # preview production build locally
-npm run test        # run Vitest test suite (terminal, not browser)
-npm run typecheck   # run tsc --noEmit type check
+pnpm install        # install dependencies
+pnpm run dev        # Vite dev server with HMR at http://localhost:5173
+pnpm run build      # production build into dist/
+pnpm run preview    # preview production build locally
+pnpm run test       # run Vitest test suite (terminal, not browser)
+pnpm run typecheck  # run tsc --noEmit type check
 ```
 
 Lint via Biome. Run with:
 ```bash
-npm run lint        # biome check .
+pnpm run lint       # biome check .
 ```
 
 ## Architecture
@@ -31,13 +33,13 @@ npm run lint        # biome check .
 - `/` index route → `loader` redirects to `/seasons/4`
 - `/seasons/:seasonId` → `<Episodes>` component
 
-**Data flow**: `<Episodes>` reads `seasonId` from `useParams` and calls `useQuery` (TanStack Query v5) with key `['episodes', seasonId]`. The query function fetches all TNG episodes from TVMaze and filters to the requested season. Results are cached per season; revisiting a season is instant.
+**Data flow**: `<Episodes>` reads `seasonId` from `useParams` and calls `useQuery` (TanStack Query v5) with key `['episodes']`. The query function fetches every TNG episode from TVMaze once. The component filters that list to the requested season while rendering. One shared cache entry serves every season, so switching seasons does not fetch again.
 
 **Component structure**: `<AppContainer>` provides the LCARS chrome (top row, bottom row, left column season navigation from `app/components/LCARS/`). Page content renders via `<Outlet />` inside the center column. `<Episodes>` contains an inline `<EpisodeTable>` component that handles title filtering and column sorting with React state.
 
-**Build**: Vite 6 + `@vitejs/plugin-react-swc` (SWC for JSX/TSX transform). CSS is imported directly in `app/main.tsx`. TypeScript is checked separately with `npm run typecheck` (`tsc --noEmit`); SWC strips types at build time without checking.
+**Build**: Vite 6 + `@vitejs/plugin-react-swc` (SWC for JSX/TSX transform). CSS is imported directly in `app/main.tsx`. TypeScript is checked separately with `pnpm run typecheck` (`tsc --noEmit`); SWC strips types at build time without checking.
 
-**Tests**: Vitest + React Testing Library. Test files live in `tests/`. Run with `npm run test` (outputs to terminal).
+**Tests**: Vitest + React Testing Library. Test files live in `tests/`. Run with `pnpm run test` (outputs to terminal).
 
 ## Biome Config
 
