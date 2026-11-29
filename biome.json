@@ -11,7 +11,6 @@
       "app/**",
       "tests/**",
       "vite.config.ts",
-      "vitest.config.ts",
       "biome.json",
       "package.json",
       "tsconfig.json",

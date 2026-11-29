@@ -178,13 +178,32 @@ describe('<Episodes />', () => {
     expect(screen.getByText('Brothers')).toBeInTheDocument();
   });
 
+  it('sorts from a button in each column header', async () => {
+    renderEpisodes('4');
+    await waitFor(() =>
+      expect(screen.getByText('Brothers')).toBeInTheDocument()
+    );
+
+    const numberButton = screen.getByRole('button', { name: /^#/ });
+    const titleButton = screen.getByRole('button', { name: 'Title' });
+    const ratingButton = screen.getByRole('button', { name: 'Rating' });
+    for (const button of [numberButton, titleButton, ratingButton]) {
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button.closest('th')).not.toBeNull();
+    }
+
+    fireEvent.click(ratingButton);
+    const ascRows = screen.getAllByRole('row').slice(1);
+    expect(ascRows[0]).toHaveTextContent('Brothers');
+  });
+
   it('sorts by rating ascending then descending on header click', async () => {
     renderEpisodes('4');
     await waitFor(() =>
       expect(screen.getByText('Brothers')).toBeInTheDocument()
     );
 
-    const ratingHeader = screen.getByText('Rating').closest('th')!;
+    const ratingHeader = screen.getByRole('button', { name: 'Rating' });
 
     fireEvent.click(ratingHeader);
     const ascRows = screen.getAllByRole('row').slice(1);
@@ -199,7 +218,7 @@ describe('<Episodes />', () => {
     renderEpisodes('4');
     await waitFor(() => expect(screen.getByText('Family')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByText('Title').closest('th')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Title' }));
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows[0]).toHaveTextContent('Brothers');
     expect(rows[1]).toHaveTextContent('Family');
@@ -213,7 +232,7 @@ describe('<Episodes />', () => {
       expect(screen.getByText('Brothers')).toBeInTheDocument()
     );
 
-    const ratingHeader = screen.getByText('Rating').closest('th')!;
+    const ratingHeader = screen.getByRole('button', { name: 'Rating' });
 
     // ascending: lowest rated first, N/A last
     fireEvent.click(ratingHeader);

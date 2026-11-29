@@ -12,7 +12,6 @@ interface TVMazeEpisode {
 
 interface Episode {
   number: string;
-  airdate: string;
   title: string;
   rating: string;
 }
@@ -26,7 +25,6 @@ async function fetchAllEpisodes(): Promise<TVMazeEpisode[]> {
 function toEpisode(ep: TVMazeEpisode): Episode {
   return {
     number: String(ep.number),
-    airdate: ep.airdate,
     title: ep.name,
     rating: ep.rating.average !== null ? String(ep.rating.average) : 'N/A',
   };
@@ -80,32 +78,25 @@ function EpisodeTable({ episodes }: { episodes: Episode[] }) {
       <table>
         <thead>
           <tr>
-            <th
-              style={{
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                textAlign: 'center',
-              }}
-              onClick={() => handleSort('number')}
-            >
-              <h4># {sortKey === 'number' ? (sortAsc ? '▲' : '▼') : ''}</h4>
-            </th>
-            <th
-              style={{ cursor: 'pointer', padding: '0 8px' }}
-              onClick={() => handleSort('title')}
-            >
-              <h4>Title {sortKey === 'title' ? (sortAsc ? '▲' : '▼') : ''}</h4>
-            </th>
-            <th
-              style={{
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                textAlign: 'center',
-              }}
-              onClick={() => handleSort('rating')}
-            >
+            <th style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
               <h4>
-                Rating {sortKey === 'rating' ? (sortAsc ? '▲' : '▼') : ''}
+                <button type="button" onClick={() => handleSort('number')}>
+                  # {sortKey === 'number' ? (sortAsc ? '▲' : '▼') : ''}
+                </button>
+              </h4>
+            </th>
+            <th style={{ padding: '0 8px' }}>
+              <h4>
+                <button type="button" onClick={() => handleSort('title')}>
+                  Title {sortKey === 'title' ? (sortAsc ? '▲' : '▼') : ''}
+                </button>
+              </h4>
+            </th>
+            <th style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
+              <h4>
+                <button type="button" onClick={() => handleSort('rating')}>
+                  Rating {sortKey === 'rating' ? (sortAsc ? '▲' : '▼') : ''}
+                </button>
               </h4>
             </th>
           </tr>
