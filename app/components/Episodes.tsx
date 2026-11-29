@@ -142,7 +142,7 @@ function Episodes() {
 
   const {
     data: allEpisodes,
-    isError,
+    isLoadingError,
     isLoading,
   } = useQuery({
     queryKey: ['episodes'],
@@ -155,7 +155,7 @@ function Episodes() {
     [allEpisodes, season]
   );
 
-  if (isError) {
+  if (isLoadingError) {
     return (
       <div>
         <h1 style={{ textAlign: 'center', color: 'red' }}>RED ALERT</h1>
